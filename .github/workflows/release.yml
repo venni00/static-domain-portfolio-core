@@ -1,6 +1,9 @@
 name: Initialize or publish release
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/release.yml']
 permissions:
   contents: write
 concurrency:
@@ -25,20 +28,26 @@ jobs:
           tag="v$(node -p "require('./package.json').version")"
           [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
           if git ls-remote --exit-code --tags origin "refs/tags/$tag" > /dev/null; then
-            echo "Tag $tag already exists. Increase package.json version for a new release." >&2
-            exit 1
+            echo "Tag $tag already exists; leaving it unchanged."
+            echo "existing=true" >> "$GITHUB_OUTPUT"
+            exit 0
           else
             code=$?
             if [ "$code" -ne 2 ]; then exit "$code"; fi
           fi
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
       - name: Generate lockfile
+        if: steps.version.outputs.existing != 'true'
         run: npm install --package-lock-only
-      - run: npm ci
-      - run: npm test
-      - run: npm pack
+      - if: steps.version.outputs.existing != 'true'
+        run: npm ci
+      - if: steps.version.outputs.existing != 'true'
+        run: npm test
+      - if: steps.version.outputs.existing != 'true'
+        run: npm pack
 
       - name: Commit lockfile and publish tested release
+        if: steps.version.outputs.existing != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ steps.version.outputs.tag }}
