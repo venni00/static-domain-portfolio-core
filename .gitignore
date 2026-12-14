@@ -1,0 +1,9 @@
+node_modules/
+.sdp/
+dist/
+.gallery/
+.dev.vars*
+.env*
+.wrangler/
+*.tar.gz
+.DS_Store
