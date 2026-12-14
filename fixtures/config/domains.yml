@@ -1,0 +1,13 @@
+- name: alpha.example
+  theme: blueprint
+  tags:
+  - Infrastructure
+  - Networking
+  description: Sample domain for preview.
+  asking_price: 12345
+  currency: CHF
+- name: beta.example
+  theme: terminal
+  tags:
+  - Developer Tools
+  description: Another example.

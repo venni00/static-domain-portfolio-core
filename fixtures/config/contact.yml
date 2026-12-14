@@ -1,0 +1,6 @@
+enabled: true
+mode: direct
+public_email: sales@example.com
+display:
+  portfolio: true
+  parking: true

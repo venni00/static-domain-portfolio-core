@@ -1,0 +1,11 @@
+{
+  "name": "static-domain-portfolio",
+  "compatibility_date": "2026-12-14",
+  "workers_dev": false,
+  "preview_urls": false,
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 0.1
+  },
+  "keep_vars": true
+}

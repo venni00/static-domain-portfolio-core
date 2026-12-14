@@ -1,0 +1,24 @@
+title: Example portfolio
+url: https://portfolio.example.com
+language: en
+description: An independent collection of domain names available for acquisition.
+portfolio:
+  theme: anemone
+  appearance: auto
+  theme_toggle: true
+  palette: gruvbox
+  filters:
+    collapsed: true
+    search: true
+    tlds: true
+    tags: true
+parking:
+  default_theme: minimal
+  show_portfolio_link: true
+defaults:
+  status: available
+currency:
+  default: USD
+  overrides:
+    ch: CHF
+    li: CHF

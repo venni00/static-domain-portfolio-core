@@ -1,0 +1,55 @@
+name: Initialize or publish release
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: sdp-publish
+  cancel-in-progress: false
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Check version
+        id: version
+        run: |
+          set -euo pipefail
+          tag="v$(node -p "require('./package.json').version")"
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          if git ls-remote --exit-code --tags origin "refs/tags/$tag" > /dev/null; then
+            echo "Tag $tag already exists. Increase package.json version for a new release." >&2
+            exit 1
+          else
+            code=$?
+            if [ "$code" -ne 2 ]; then exit "$code"; fi
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+      - name: Generate lockfile
+        run: npm install --package-lock-only
+      - run: npm ci
+      - run: npm test
+      - run: npm pack
+
+      - name: Commit lockfile and publish tested release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add package-lock.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Lock dependencies for $RELEASE_TAG"
+          fi
+          gh auth setup-git
+          git push origin HEAD:main
+          gh release create "$RELEASE_TAG" ./*.tgz --target "$(git rev-parse HEAD)" --generate-notes

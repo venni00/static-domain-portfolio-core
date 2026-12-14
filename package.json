@@ -1,0 +1,27 @@
+{
+  "name": "static-domain-portfolio-core",
+  "version": "1.0.0",
+  "type": "module",
+  "bin": {
+    "sdp": "src/cli.mjs"
+  },
+  "files": [
+    "src",
+    "worker",
+    "assets",
+    "fixtures",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test",
+    "check": "node --check src/cli.mjs"
+  },
+  "dependencies": {
+    "tinyjam": "0.4.0",
+    "yaml": "2.8.2"
+  }
+}
